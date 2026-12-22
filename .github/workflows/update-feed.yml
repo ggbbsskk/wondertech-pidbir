@@ -1,0 +1,35 @@
+name: Оновлення товарів з фіду
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # щогодини
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-feed
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Завантажити фід і зібрати data.js
+        run: python3 update_feed.py
+      - name: Закомітити, якщо є зміни
+        run: |
+          if git diff --quiet -- data.js; then
+            echo "Змін немає"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.js
+          git commit -m "Оновлення товарів з фіду"
+          git push

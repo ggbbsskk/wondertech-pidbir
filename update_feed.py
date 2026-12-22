@@ -62,6 +62,9 @@ def main():
             "inst": any(p.get("type") == "installment" for p in it.findall("payment")),
         })
 
+    if not items:
+        sys.exit("Фід порожній або без товарів в наявності — data.js не змінено")
+
     data = {"date": clean(root.findtext("date")), "firm": clean(root.findtext("firmName")), "items": items}
     OUT.write_text("window.WT_DATA = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(f"OK: {len(items)} товарів в наявності → {OUT.name} (фід від {data['date']})")
