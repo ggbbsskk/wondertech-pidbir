@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WonderTech — підбір товару, який є в наявності</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1efec; --white:#fff; --black:#17171a; --red:#e3202c; --red-d:#b10f1a;
+  --ink:#17171a; --mute:#6d6a66; --line:#e4e0db;
+  --r-xl:40px; --r-lg:28px; --r-md:20px;
+  --clay-white: 0 18px 34px rgba(30,25,20,.13), inset 0 -8px 14px rgba(30,25,20,.07), inset 0 8px 12px rgba(255,255,255,.95);
+  --clay-red: 0 16px 30px rgba(227,32,44,.34), inset 0 -8px 12px rgba(110,0,10,.38), inset 0 7px 10px rgba(255,255,255,.34);
+  --clay-black: 0 18px 34px rgba(0,0,0,.28), inset 0 -8px 14px rgba(0,0,0,.6), inset 0 7px 10px rgba(255,255,255,.16);
+  --clay-in: inset 0 5px 10px rgba(30,25,20,.13), inset 0 -4px 6px rgba(255,255,255,.9);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:500;font-size:18.5px;line-height:1.5;letter-spacing:-.011em;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+img{max-width:100%;display:block}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+[hidden]{display:none!important}
+
+/* ---------- clay primitives ---------- */
+.clay{background:var(--white);border-radius:var(--r-lg);box-shadow:var(--clay-white)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:60px;padding:0 30px;border-radius:999px;font-weight:800;font-size:19.5px;text-decoration:none;transition:transform .12s, box-shadow .12s, filter .12s;-webkit-tap-highlight-color:transparent}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px) scale(.985);filter:brightness(.96)}
+.btn-red{background:var(--red);color:#fff;box-shadow:var(--clay-red)}
+.btn-black{background:var(--black);color:#fff;box-shadow:var(--clay-black)}
+.btn-white{background:#fff;color:var(--ink);box-shadow:var(--clay-white)}
+.field{display:flex;gap:10px;background:#fff;border-radius:999px;padding:8px;box-shadow:var(--clay-white)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:#f6f4f1;border-radius:999px;padding:0 22px;height:60px;font-size:19.5px;font-weight:600;box-shadow:var(--clay-in)}
+.field input::placeholder{color:#a19c96;font-weight:600}
+.field input:focus{box-shadow:var(--clay-in),0 0 0 3px rgba(227,32,44,.35)}
+.field .btn{padding:0 26px;flex:none}
+
+/* ---------- HOME ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:22px 0}
+.logo{display:flex;align-items:center;gap:12px;font-weight:800;font-size:24px;letter-spacing:-.02em;text-decoration:none}
+.logo i{width:44px;height:44px;border-radius:15px;background:var(--red);box-shadow:var(--clay-red);display:grid;place-items:center;color:#fff;font-style:normal;font-size:24px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;background:#fff;box-shadow:var(--clay-white);font-size:16.5px;font-weight:800}
+.dot{width:10px;height:10px;border-radius:50%;background:#18b765;box-shadow:0 0 0 4px rgba(24,183,101,.2)}
+
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:28px 0 70px}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;font-weight:800;letter-spacing:-.04em}
+.hero h1 em{font-style:normal;color:var(--red)}
+.hero .lead{margin:22px 0 30px;font-size:22px;color:var(--mute);max-width:520px;font-weight:600}
+.hero .field{max-width:560px}
+.quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;max-width:580px}
+.chip{min-height:46px;padding:0 18px;border-radius:999px;background:#fff;box-shadow:var(--clay-white);font-weight:800;font-size:16.5px;transition:transform .12s}
+.chip:hover{transform:translateY(-2px)}.chip:active{transform:translateY(2px)}
+
+.stage{position:relative;height:470px}
+.blob{position:absolute;border-radius:46% 54% 58% 42%/48% 44% 56% 52%}
+.blob.red{width:300px;height:300px;right:10px;top:30px;background:var(--red);box-shadow:var(--clay-red)}
+.blob.black{width:190px;height:190px;left:6px;bottom:22px;background:var(--black);box-shadow:var(--clay-black);border-radius:54% 46% 44% 56%/52% 58% 42% 48%}
+.float{position:absolute;width:210px;padding:14px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--clay-white);animation:bob 6s ease-in-out infinite}
+.float img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:18px;background:#fff}
+.float b{display:block;font-size:15.5px;line-height:1.25;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.float span{display:block;margin-top:6px;font-weight:800;color:var(--red)}
+.float.f1{left:40px;top:0}
+.float.f2{right:0;top:150px;animation-delay:-2s}
+.float.f3{left:90px;bottom:0;width:180px;animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+
+.sec{padding:26px 0 60px}
+.sec h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.03em;margin-bottom:26px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.step{padding:28px;border-radius:var(--r-xl)}
+.step .num{width:56px;height:56px;border-radius:20px;display:grid;place-items:center;font-size:26px;font-weight:800;margin-bottom:18px}
+.step:nth-child(1) .num{background:var(--red);color:#fff;box-shadow:var(--clay-red)}
+.step:nth-child(2) .num{background:var(--black);color:#fff;box-shadow:var(--clay-black)}
+.step:nth-child(3) .num{background:#fff;box-shadow:var(--clay-white)}
+.step h3{font-size:23px;font-weight:800;margin-bottom:6px}
+.step p{color:var(--mute);font-size:17.5px}
+
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.cat{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:20px;border-radius:var(--r-lg);background:#fff;box-shadow:var(--clay-white);text-align:left;transition:transform .14s;min-height:150px}
+.cat:hover{transform:translateY(-4px) rotate(-.6deg)}
+.cat:active{transform:translateY(3px)}
+.cat .ico{font-size:37px;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:#f6f4f1;box-shadow:var(--clay-in)}
+.cat b{font-size:18.5px;font-weight:800;line-height:1.2}
+.cat small{color:var(--mute);font-size:15.5px;font-weight:600;margin-top:auto}
+
+.band{background:var(--black);color:#fff;border-radius:var(--r-xl);box-shadow:var(--clay-black);padding:44px;display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+.band h2{margin:0 0 8px;color:#fff}
+.band p{color:#b9b5b0;max-width:560px}
+.foot{padding:34px 0 50px;color:var(--mute);font-size:15.5px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ---------- PICKER (мінімалізм) ---------- */
+#pick{min-height:100vh;display:flex;flex-direction:column}
+.pbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;max-width:760px;width:100%;margin:0 auto}
+.pbar .ghost{min-height:48px;padding:0 18px;border-radius:999px;background:#fff;box-shadow:var(--clay-white);font-weight:800;font-size:17.5px}
+.pbar .ghost:active{transform:translateY(2px)}
+.pbar .count{font-size:16.5px;color:var(--mute);font-weight:800;text-align:center}
+.pmain{flex:1;max-width:760px;width:100%;margin:0 auto;padding:12px 20px 60px}
+.trail{display:flex;flex-wrap:wrap;gap:8px;min-height:34px;margin-bottom:18px}
+.trail span{padding:6px 14px;border-radius:999px;background:var(--black);color:#fff;font-size:15.5px;font-weight:800}
+#q{font-size:clamp(30px,5.2vw,44px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+#hint{color:var(--mute);margin-top:10px;font-size:18.5px}
+#pf{margin-top:24px}
+#msg{min-height:26px;margin:12px 6px 4px;color:var(--red-d);font-weight:800;font-size:17.5px}
+.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.label{font-size:15.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin:6px 6px 12px}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.opt{display:flex;align-items:center;gap:14px;min-height:76px;padding:14px 20px;border-radius:24px;background:#fff;box-shadow:var(--clay-white);text-align:left;transition:transform .12s, box-shadow .12s}
+.opt:hover{transform:translateY(-3px)}
+.opt:active{transform:translateY(3px);box-shadow:var(--clay-in)}
+.opt .ico{font-size:30.5px;flex:none}
+.opt .tx{flex:1;min-width:0}
+.opt b{display:block;font-size:19.5px;font-weight:800;line-height:1.2}
+.opt small{display:block;color:var(--mute);font-size:15.5px;font-weight:600;margin-top:2px}
+.opt .n{flex:none;min-width:34px;height:34px;padding:0 9px;border-radius:999px;background:#f3f1ee;box-shadow:var(--clay-in);display:grid;place-items:center;font-size:15.5px;font-weight:800;color:var(--mute)}
+.skip{display:block;width:100%;margin-top:16px;min-height:60px;border-radius:24px;border:2.5px dashed #cfc9c2;color:var(--mute);font-weight:800;font-size:18.5px}
+.skip:hover{border-color:var(--ink);color:var(--ink)}
+
+/* result */
+.res{border-radius:var(--r-xl);padding:22px;display:grid;grid-template-columns:260px 1fr;gap:24px;margin-top:22px}
+.res .ph{background:#fff;border-radius:26px;box-shadow:var(--clay-in);padding:12px;align-self:start}
+.res .ph img{width:100%;aspect-ratio:1;object-fit:contain}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#e6f8ee;color:#0d8a49;font-size:15.5px;font-weight:800}
+.res h2{font-size:24px;font-weight:800;line-height:1.22;margin:12px 0 10px;letter-spacing:-.01em}
+.price{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.price b{font-size:41.5px;font-weight:800;letter-spacing:-.03em}
+.price s{color:var(--mute);font-size:19.5px}
+.price i{font-style:normal;background:var(--red);color:#fff;border-radius:999px;padding:3px 10px;font-size:15.5px;font-weight:800}
+.res .d{color:var(--mute);font-size:17px;margin:12px 0 4px;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.facts span{padding:6px 12px;border-radius:999px;background:#f3f1ee;font-size:15.5px;font-weight:800}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.acts .btn{flex:1;min-width:210px}
+.alts{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.alt{display:flex;gap:14px;align-items:center;padding:14px;border-radius:24px;background:#fff;box-shadow:var(--clay-white);text-decoration:none;transition:transform .12s}
+.alt:hover{transform:translateY(-3px)}
+.alt img{width:76px;height:76px;object-fit:contain;flex:none;border-radius:14px}
+.alt em{font-style:normal;font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--red)}
+.alt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.25}
+.alt span{font-weight:800}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-bottom:40px}
+  .stage{height:330px;max-width:420px;margin:0 auto;width:100%}
+  .float{width:150px}.float.f3{width:130px;left:60px}.blob.red{width:210px;height:210px}.blob.black{width:130px;height:130px}
+  .steps{grid-template-columns:1fr}
+  .cats{grid-template-columns:repeat(2,1fr)}
+  .band{padding:30px}
+}
+@media (max-width:640px){
+  .opts,.alts{grid-template-columns:1fr}
+  .res{grid-template-columns:1fr}
+  .res .ph{max-width:260px;margin:0 auto}
+  .field .btn span{display:none}
+  .field .btn{width:60px;padding:0}
+  .top .pill{font-size:14px;padding:8px 12px}
+  .pbar .count{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* schematic icons */
+.ico svg,.chip svg{display:block;width:1em;height:1em}
+.chip{display:inline-flex;align-items:center;gap:9px}
+.chip svg{font-size:21px;color:var(--red)}
+.cat .ico{font-size:32px;color:var(--ink)}
+.cat:hover .ico{color:var(--red)}
+.opt .ico{width:52px;height:52px;border-radius:17px;display:grid;place-items:center;background:#f6f4f1;box-shadow:var(--clay-in);font-size:28px;color:var(--ink)}
+.opt:hover .ico{color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- ======================= ГОЛОВНА ======================= -->
+<div id="home">
+  <div class="wrap">
+    <header class="top">
+      <a class="logo" href="#"><i>W</i>WonderTech</a>
+      <span class="pill"><span class="dot"></span><span id="stockPill">в наявності</span></span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Підберемо товар <em>за хвилину</em></h1>
+        <p class="lead">Кілька простих питань — і ви отримаєте один конкретний товар, який точно є в наявності.</p>
+        <form class="field" id="heroForm">
+          <input id="heroInput" autocomplete="off" aria-label="Що ви шукаєте?" placeholder="Що шукаєте? Наприклад: ліхтар до 1000 грн">
+          <button class="btn btn-red" type="submit"><span>Підібрати</span> →</button>
+        </form>
+        <div class="quick" id="heroQuick"></div>
+      </div>
+      <div class="stage" aria-hidden="true">
+        <div class="blob red"></div><div class="blob black"></div>
+        <div id="floats"></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Як це працює</h2>
+      <div class="steps">
+        <div class="step clay"><div class="num">1</div><h3>Скажіть, що шукаєте</h3><p>Напишіть своїми словами або натисніть кнопку з категорією.</p></div>
+        <div class="step clay"><div class="num">2</div><h3>Дайте 2–4 відповіді</h3><p>Питання прості, з готовими варіантами. Не знаєте — тисніть «Не важливо».</p></div>
+        <div class="step clay"><div class="num">3</div><h3>Отримайте один товар</h3><p>Конкретна модель з ціною, яка є на складі, і ще два варіанти поруч.</p></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <h2>Оберіть категорію</h2>
+      <div class="cats" id="homeCats"></div>
+    </section>
+
+    <section class="sec">
+      <div class="band">
+        <div>
+          <h2>Тільки те, що є на складі</h2>
+          <p>Ми радимо лише товари з актуального прайсу. <span id="feedDate"></span></p>
+        </div>
+        <button class="btn btn-red" id="bandBtn">Почати підбір →</button>
+      </div>
+    </section>
+
+    <footer class="foot"><span>© WonderTech</span><span>Підбір працює за товарним фідом магазину</span></footer>
+  </div>
+</div>
+
+<!-- ======================= ПІДБІР ======================= -->
+<div id="pick" hidden>
+  <div class="pbar">
+    <button class="ghost" id="back">← Назад</button>
+    <div class="count" id="count" aria-live="polite"></div>
+    <button class="ghost" id="close" aria-label="На головну">✕</button>
+  </div>
+  <main class="pmain">
+    <div class="trail" id="trail"></div>
+    <div id="ask">
+      <h1 id="q" tabindex="-1"></h1>
+      <p id="hint"></p>
+      <form class="field" id="pf">
+        <input id="a" autocomplete="off" aria-label="Ваша відповідь" placeholder="Напишіть відповідь…">
+        <button class="btn btn-red" type="submit" aria-label="Відповісти">→</button>
+      </form>
+      <p id="msg" role="status" aria-live="polite"></p>
+      <p class="label">або оберіть варіант</p>
+      <div class="opts" id="opts"></div>
+      <button class="skip" id="skip">Не важливо</button>
+    </div>
+    <div id="result" hidden></div>
+  </main>
+</div>
+
+<script src="data.js"></script>
+<script>
+(() => {
+'use strict';
+const DATA = window.WT_DATA || {items: [], date: ''};
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uah = n => n.toLocaleString('uk-UA') + ' ₴';
+
+/* =====================================================================
+   1. ЗНАННЯ ПРО АСОРТИМЕНТ
+   Група = зрозуміла людині «полиця». types — правила (перше, що збіглося),
+   facets — уточнюючі питання, які мають сенс лише для певного типу.
+   Якщо у фіді з'явиться нова категорія — вона потрапить в «Інше»
+   і питання будуть згенеровані автоматично (категорія → бюджет → пріоритет).
+   ===================================================================== */
+/* Схематичні іконки (лінійні, 24×24) */
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  lights: svg('<path d="M6 3h12v4l-3 4v9a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-9L6 7z"/><path d="M6 7h12M12 13v2.5"/>'),
+  audio: svg('<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="17" y="14" width="4.5" height="6.5" rx="1.5"/>'),
+  power: svg('<rect x="7" y="5" width="10" height="16" rx="2"/><path d="M10 2.5h4M12.5 9L10 13h4l-2.5 4"/>'),
+  pc: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+  proj: svg('<rect x="2.5" y="8" width="19" height="10" rx="2"/><circle cx="9" cy="13" r="3"/><path d="M16 11.5h2.5M6 18v2M18 18v2"/>'),
+  outdoor: svg('<path d="M12 4L2.5 20h19z"/><path d="M12 12l-3.5 8M12 12l3.5 8M12 4V2.5"/>'),
+  video: svg('<rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3v9l-6-3z"/>'),
+  radio: svg('<rect x="7" y="8" width="10" height="13" rx="2"/><path d="M9.5 8V2.5M10 12h4M10 15h4"/>'),
+  drone: svg('<rect x="9" y="10" width="6" height="5" rx="1.5"/><path d="M9 11L5 8M15 11l4-3M2.5 7.5h5M16.5 7.5h5M10 15l-1.5 3.5M14 15l1.5 3.5"/>'),
+  home: svg('<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5M10 20v-5h4v5"/>'),
+  other: svg('<path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16z"/><path d="M3.5 8l8.5 4.5L20.5 8M12 12.5v8"/>'),
+  coin: svg('<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5H11a1.75 1.75 0 0 0 0 3.5h2a1.75 1.75 0 0 1 0 3.5H9.5M12 7.5v2M12 16.5v-0"/>'),
+  gem: svg('<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4L7.5 9 12 20.5 16.5 9 15 4"/>'),
+  scale: svg('<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.6 2.6 0 0 0 5 0zM19 7l-2.5 6a2.6 2.6 0 0 0 5 0z"/>'),
+  cup: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.5H4.5a3 3 0 0 0 3.5 4M16 5.5h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M10 17h4"/>'),
+};
+
+const GROUPS = [
+  { id:'lights', title:'Ліхтарі', icon:IC.lights, cats:[40], kw:'ліхтарик світло',
+    typeQ:'Який ліхтар потрібен?',
+    types:[['Налобний',/налобн/,'Руки залишаються вільними'],['Ручний',/ручн|тактичн/,'Світить далеко'],['Кемпінговий',/кемпінг/,'Освітити намет чи стіл']],
+    facets:[{ id:'lm', q:'Наскільки яскравий?', get:i=>{const m=i.n.match(/(\d+)\s*лм/); if(!m) return null; const v=+m[1]; return v<300?'До 200 лм':v<=600?'500 лм':'1000 лм і більше';},
+      order:['До 200 лм','500 лм','1000 лм і більше'], subs:{'До 200 лм':'Для близької роботи','500 лм':'Універсальний','1000 лм і більше':'Максимальна яскравість'} }] },
+
+  { id:'audio', title:'Навушники та колонки', icon:IC.audio, cats:[41], kw:'звук музика аудіо',
+    typeQ:'Що саме потрібно?',
+    types:[['Навушники',/навушник/],['Колонка',/колонк/],['Мікрофон',/мікрофон/,'Для запису відео']],
+    facets:[{ id:'hp', when:'Навушники', q:'Які навушники?', rules:[['З шумозаглушенням (ANC)',/\banc/,'Тихо в транспорті'],['Для спорту',/спорт/,'Вуха відкриті, чути вулицю'],['Прості вкладиші',/./,'Найдоступніші']] }] },
+
+  { id:'power', title:'Зарядки, павербанки, кабелі', icon:IC.power, cats:[43,73,42,55,56], kw:'зарядка зарядне живлення usb powerbank',
+    typeQ:'Що саме потрібно?',
+    types:[['Павербанк',/п[ао]вербанк/],['Кабель або перехідник',/кабель|перехідник/],['Зарядний пристрій',/заряд|блок живлення/]],
+    facets:[
+      { id:'pb', when:'Павербанк', q:'Яка ємність?', rules:[['5000 мА·год',/5000/,'Компактний, з MagSafe'],['10000 мА·год',/10000/,'Вистачить на кілька зарядок']] },
+      { id:'cb', when:'Кабель або перехідник', q:'Який роз’єм потрібен?', hint:'Подивіться на гніздо зарядки у вашому пристрої.',
+        rules:[['Набір «усе в одному»',/3 в 1|6 ?in ?1|6в1/,'Підійде до будь-якого телефона'],['HDMI',/hdmi/,'Для проектора чи монітора'],['Lightning',/lightning/,'Для iPhone'],['micro USB',/micro/,'Старіші пристрої'],['Type-C — Type-C',/type-c\s*-\s*type-c/,'Швидка зарядка, ноутбуки'],['USB — Type-C',/type-c/,'Більшість сучасних телефонів']] },
+      { id:'ch', when:'Зарядний пристрій', q:'Яка зарядка потрібна?', rules:[['Бездротова',/бездротов/,'Поклав телефон — заряджається'],['Для акумуляторів Li-Ion',/li-ion/,'Блок живлення 14.6 В'],['Потужна, 65 Вт',/65 ?(вт|w)/,'Для ноутбука і телефона'],['Для телефона, 20–33 Вт',/./,'Швидка зарядка']] } ] },
+
+  { id:'pc', title:'Комп’ютери та монітори', icon:IC.pc, cats:[48,79,78,71], kw:'комп’ютер компютер пк ноутбук',
+    typeQ:'Що саме потрібно?',
+    types:[['Міні-ПК',/м[іи]н[іи]-пк/,'Маленький комп’ютер'],['Монітор',/монітор/],['Миша або клавіатура',/миша|клавіатур/],['USB-хаб',/хаб/,'Більше роз’ємів']],
+    facets:[
+      { id:'ram', when:'Міні-ПК', q:'Для яких задач?', rules:[['Офіс, інтернет, відео',/ 8 гб/,'8 ГБ пам’яті'],['Робота з запасом',/16 гб/,'16 ГБ пам’яті']] },
+      { id:'mon', when:'Монітор', q:'Для чого монітор?', rules:[['Великий вигнутий 34″',/34/,'Кіно, ігри, багато вікон'],['Для ігор',/ігров/,'27″, 165 Гц'],['Для роботи та навчання',/./,'27″, чітка картинка']] },
+      { id:'ms', when:'Миша або клавіатура', q:'Що саме?', rules:[['Клавіатура + миша',/клавіатур/,'Бездротовий комплект'],['Ігрова миша',/ігров/,'Дротова, 8 кнопок'],['Бездротова миша',/./,'Для роботи']] } ] },
+
+  { id:'proj', title:'Проектори', icon:IC.proj, cats:[63,64,37], kw:'кіно кінотеатр',
+    typeQ:'Що саме потрібно?',
+    types:[['Проектор',i=>i.cat===63],['Екран або полотно',/екран|полотно/],['Підставка або штатив',/підставка|стійка|трипод|stand/],['Сумка',/сумка/],['Пульт',/пульт/],['Адаптер',/адаптер/]],
+    facets:[
+      { id:'pj', when:'Проектор', q:'Де будете дивитись?', rules:[['Вдома',/домашн/,'Яскравіший, працює від розетки'],['Беру з собою',/портативн/,'З акумулятором']] },
+      { id:'pm', when:t=>t!=='Проектор', q:'Для якої моделі проектора?', hint:'Не знаєте модель — натисніть «Не важливо».',
+        get:i=>{const r=['Mozart','DaVinci','Vali','Dali','Cube','X5','X2','T2','T4','T6'].filter(m=>i.n.includes(m.toLowerCase())); return r.length?r.map(m=>'Wanbo '+m):null;} } ] },
+
+  { id:'outdoor', title:'Туризм та інструменти', icon:IC.outdoor, cats:[88,20], also:i=>/туристичн/.test(i.n), kw:'похід кемпінг edc',
+    typeQ:'Що саме потрібно?',
+    types:[['Складана лопата',/лопата/,'Для авто й походу'],['Мультитул або ніж',/мультитул|ніж/],['Туристичний посуд',/ложка|виделка/],['Тактичний чохол',/чохол/,'Для планшета 10–11″']],
+    facets:[{ id:'mt', when:'Мультитул або ніж', q:'Що в ньому головне?', rules:[['Плоскогубці',/плоскогубці/,'16 інструментів'],['Розвідний ключ',/ключ/,'І набір бітів'],['Ніж',/ніж/,'Складний, 12-в-1'],['Кишеньковий',/./,'Маленький, на щодень']] }] },
+
+  { id:'video', title:'Зйомка на смартфон', icon:IC.video, cats:[58], kw:'відео блог штатив стабілізатор',
+    typeQ:'Що саме потрібно?',
+    types:[['Стедікам',/стедікам/,'Плавне відео в русі'],['Трипод з автостеженням',/трипод/,'Сам повертається за вами'],['Тримач на шию',/тримач/,'Зйомка від першої особи']] },
+
+  { id:'radio', title:'Рації', icon:IC.radio, cats:[60,61,31], also:i=>i.vendor==='Motorola', kw:'радіостанція зв’язок',
+    typeQ:'Що саме потрібно?',
+    types:[['Рація',/рація цифрова/],['Акумулятор',/акумулятор/],['Антена',/антена/],['Кліпса або кабель',/./]],
+    facets:[{ id:'band', when:'Рація', q:'Який діапазон?', hint:'Має збігатися з іншими вашими раціями.', rules:[['UHF',/uhf/,'Місто, приміщення'],['VHF',/vhf/,'Відкрита місцевість']] }] },
+
+  { id:'drone', title:'Дрони та аксесуари', icon:IC.drone, cats:[1,2,18,22,39,50,54,52,67,69,72], kw:'дрон коптер fpv dji',
+    typeQ:'Що саме потрібно?',
+    types:[['Квадрокоптер',i=>i.cat===1,'Дрон з камерою'],['Зарядний пристрій',/зарядн/],['Акумулятори',/акумулятор/],['Кабелі та щогли для антен',i=>[67,69].includes(i.cat),'Підсилення сигналу'],['Ремінець для пульта',/ремінець/]] },
+
+  { id:'home', title:'Дім і гаджети', icon:IC.home, cats:[77,84,30,57], kw:'дім побут',
+    typeQ:'Що саме потрібно?',
+    types:[['Робот-пилосос',/пилосос/],['Смарт-годинник',/годинник/],['Реле та автоматика',/реле/]] },
+
+  { id:'other', title:'Інше', icon:IC.other, cats:[], typeQ:'Що саме потрібно?', types:[] },
+];
+
+const norm = t => String(t).toLowerCase().replace(/(\d)[\s\u00a0\u202f](?=\d{3}(\D|$))/g, '$1').replace(/[^\p{L}\p{N}\-]+/gu, ' ').trim();
+const test = (t, i) => typeof t === 'function' ? t(i) : t.test(i.n);
+const ruleGet = rules => i => { const r = rules.find(r => test(r[1], i)); return r ? r[0] : null; };
+
+const ITEMS = DATA.items.map(x => {
+  const i = {...x, n: x.name.toLowerCase()};
+  const g = GROUPS.find(g => g.also && g.also(i)) || GROUPS.find(g => g.cats.includes(i.cat)) || GROUPS[GROUPS.length - 1];
+  i.g = g;
+  i.type = ruleGet(g.types)(i) || i.catName || 'Інше';
+  const fl = [];
+  for (const f of g.facets || []) {
+    if (f.when && !(typeof f.when === 'function' ? f.when(i.type) : f.when === i.type)) continue;
+    const v = f.rules ? f.rules.find(r => test(r[1], i)) : null;
+    if (v) fl.push(v[0], v[2] || ''); else if (f.get) { const x = f.get(i); if (x != null) fl.push(...[].concat(x), (f.subs || {})[x] || ''); }
+  }
+  const ts = (g.types.find(t => t[0] === i.type) || [])[2] || '';
+  i.hay = norm(i.name + ' ' + i.type + ' ' + ts + ' ' + fl.join(' ') + ' ' + i.color);   // власні слова товару
+  i.ghay = norm(g.title + ' ' + (g.kw || '') + ' ' + i.catName);                          // слова групи
+  return i;
+});
+
+/* =====================================================================
+   2. ПИТАННЯ (фасети). Кожне вміє повернути варіанти для поточних кандидатів.
+   Варіант = {label, sub, icon, items} — items це кандидати, що залишаться.
+   Питання ставиться лише якщо воно реально ділить кандидатів (≥2 варіанти).
+   ===================================================================== */
+function valueFacet(f) {
+  const get = f.get || ruleGet(f.rules);
+  const subs = f.subs || (f.rules ? Object.fromEntries(f.rules.map(r => [r[0], r[2]])) : {});
+  const order = f.order || (f.rules ? f.rules.map(r => r[0]) : null);
+  return {
+    id: f.id, q: f.q, hint: f.hint, skip: f.skip,
+    options(c) {
+      const vals = new Map();
+      for (const i of c) { const v = get(i); if (v == null) continue; for (const x of [].concat(v)) vals.set(x, 1); }
+      let keys = [...vals.keys()];
+      if (order) keys.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      const opts = keys.map(k => ({
+        label: k, sub: subs[k], icon: f.icons && f.icons[k],
+        // товар без значення — «універсальний», він підходить під будь-який варіант
+        items: c.filter(i => { const v = get(i); return v == null || [].concat(v).includes(k); })
+      })).filter(o => o.items.length < c.length);
+      if (!order) opts.sort((a, b) => b.items.length - a.items.length);
+      return opts.length >= 2 ? opts : [];
+    }
+  };
+}
+
+const F_GROUP = valueFacet({ id:'group', q:'Що шукаєте?', hint:'Напишіть своїми словами або оберіть категорію.',
+  get: i => i.g.title, order: GROUPS.map(g => g.title), icons: Object.fromEntries(GROUPS.map(g => [g.title, g.icon])), skip: false });
+
+const typeFacet = g => valueFacet({ id:'type', q:g.typeQ, get:i=>i.type, order:g.types.map(t=>t[0]), subs:Object.fromEntries(g.types.map(t=>[t[0],t[2]])) });
+
+const F_COND = valueFacet({ id:'cond', q:'Новий чи уцінений?', rules:[['Уцінений',/уцінка/,'Дешевше, без деяких опцій'],['Тільки новий',/./]] });
+
+const nice = p => { const s = p < 1000 ? 100 : p < 5000 ? 500 : p < 20000 ? 1000 : 5000; return Math.ceil(p / s) * s; };
+const F_BUDGET = { id:'budget', q:'Який бюджет?', hint:'Можна написати свою суму, наприклад: 1500', skipLabel:'Бюджет не важливий',
+  options(c) {
+    const p = c.map(i => i.price).sort((a, b) => a - b);
+    if (c.length < 4 || p[p.length - 1] / p[0] < 2) return [];
+    const ts = [...new Set([nice(p[Math.floor((p.length - 1) / 3)]), nice(p[Math.floor((p.length - 1) * 2 / 3)])])];
+    const opts = ts.map(t => ({ label:'До ' + uah(t), icon:IC.coin, items:c.filter(i => i.price <= t) })).filter(o => o.items.length && o.items.length < c.length);
+    if (opts.length) opts.push({ label:'Від ' + uah(ts[ts.length - 1]), sub:'Найпотужніші моделі', icon:IC.gem, items:c.filter(i => i.price > ts[ts.length - 1]) });
+    return opts.filter(o => o.items.length).length >= 2 ? opts.filter(o => o.items.length) : [];
+  } };
+
+const F_PRIOR = { id:'prior', q:'Що для вас важливіше?', skipLabel:'Оберіть за мене',
+  options(c) {
+    const dp = [...new Set(c.map(i => i.price))].sort((a, b) => a - b);
+    if (dp.length < 2) return [];
+    const at = v => c.filter(i => i.price === v);
+    const o = [{ label:'Найнижча ціна', sub:uah(dp[0]), icon:IC.coin, items:at(dp[0]) }];
+    if (dp.length >= 3) { const m = dp[Math.floor((dp.length - 1) / 2)]; o.push({ label:'Золота середина', sub:uah(m), icon:IC.scale, items:at(m) }); }
+    o.push({ label:'Найкращий з усіх', sub:uah(dp[dp.length - 1]), icon:IC.cup, items:at(dp[dp.length - 1]) });
+    return o;
+  } };
+
+const F_COLOR = valueFacet({ id:'color', q:'Який колір?', get:i => i.color || null });
+
+function pipeline(c) {
+  const list = [F_GROUP];
+  const g = c[0].g;
+  if (c.every(i => i.g === g)) {
+    list.push(typeFacet(g));
+    const t = c[0].type;
+    if (c.every(i => i.type === t))
+      for (const f of g.facets || [])
+        if (!f.when || (typeof f.when === 'function' ? f.when(t) : f.when === t)) list.push(valueFacet(f));
+  }
+  list.push(F_COND, F_BUDGET, F_PRIOR, F_COLOR);
+  return list;
+}
+
+/* =====================================================================
+   3. РОЗУМІННЯ ТЕКСТУ (поле відповіді)
+   ===================================================================== */
+const STOP = new Set('для або щоб хочу треба потрібен потрібна потрібно потрібні шукаю мені купити грн гривень який яка яке які мене щось нужен нужна нужно ищу или чтобы дуже якийсь якась просто будь ласка до на за із та чи це не як що по від під при і й в у з гб шт'.split(' '));
+const SYN = { фонар:'ліхтар', наушн:'навушн', раци:'раці', пауэрб:'паверб', поверб:'паверб', powerb:'паверб', мышь:'миш', мышк:'миш', миш:'миш', мін:'мін', mini:'мін', клавиат:'клавіат', монито:'моніто', пылесо:'пилосо', часы:'годинн', нож:'ніж', микроф:'мікроф', компью:'комп', аккуму:'акумул', батаре:'акумул', айфон:'lightn', iphone:'lightn', штатив:'трипод', стабил:'стабіл', ігор:'ігр', ігри:'ігр', игр:'ігр', дешев:'', недорог:'', економ:'', найдеш:'', найкращ:'', найпотужн:'', топов:'', лучш:'', преміум:'' };
+function tokens(text) {
+  return norm(text).split(' ').filter(w => w.length > 1 && !STOP.has(w)).map(w => {
+    if (/^\d+$/.test(w)) return w;
+    let s = w.length <= 4 ? w : w.slice(0, Math.min(6, w.length - (w.length < 6 ? 1 : 2)));
+    for (const k in SYN) if (w.startsWith(k)) s = SYN[k];
+    return s;
+  }).filter(Boolean);
+}
+const has = (hay, t) => /^\d+$/.test(t) ? new RegExp('(^|\\D)' + t + '(\\D|$)').test(hay) : (hay.startsWith(t) || hay.includes(' ' + t) || hay.includes('-' + t));
+// Збіг у назві/властивостях товару важить 2, збіг лише з назвою групи — 1. Лишаємо найкращих.
+function search(tk, pool) {
+  let best = 0;
+  const scored = pool.map(i => { let s = 0; for (const t of tk) s += has(i.hay, t) ? 2 : has(i.ghay, t) ? 1 : 0; if (s > best) best = s; return [i, s]; });
+  return best ? scored.filter(x => x[1] === best).map(x => x[0]) : [];
+}
+function parseBudget(text) {
+  const t = text.replace(/(\d)[\s.,](?=\d{3}(\D|$))/g, '$1');
+  const m = t.match(/(?:до|за|бюджет\S*|максимум|не більше|не дорожче)\s*(\d{2,7})\s*(тис\S*|к(?![а-яіїє])|k\b)?/i)
+        || t.match(/(\d{2,7})\s*(тис\S*)?\s*(?:грн|₴|гривень)/i)
+        || t.match(/^\s*(\d{2,7})\s*$/);
+  if (!m) return null;
+  const v = +m[1] * (m[2] ? 1000 : 1);
+  return v >= 20 ? { value: v, rest: t.replace(m[0], ' ').replace(/грн|гривень|₴/gi, ' ') } : null;
+}
+
+/* =====================================================================
+   4. СТАН І КРОКИ
+   ===================================================================== */
+let S, history;
+const snap = () => ({ c: S.c, asked: new Set(S.asked), trail: [...S.trail], pref: S.pref });
+function reset() { S = { c: ITEMS, asked: new Set(), trail: [], pref: null }; history = []; }
+
+function current() {
+  for (const f of pipeline(S.c)) {
+    if (S.asked.has(f.id)) continue;
+    const opts = f.options(S.c);
+    if (opts.length < 2) continue;
+    if (f.id === 'prior' && S.pref) {            // людина вже сказала «найдешевший» / «найкращий»
+      const o = opts[S.pref === 'min' ? 0 : opts.length - 1];
+      S.c = o.items; S.asked.add('prior'); S.trail.push(o.label);
+      return current();
+    }
+    return { f, opts };
+  }
+  return null;
+}
+function apply(items, label, fid) {
+  history.push(snap());
+  S.c = items; if (fid) S.asked.add(fid); if (label) S.trail.push(label);
+  render();
+}
+function say(t) { const m = $('#msg'); m.textContent = t; const f = $('#pf'); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
+
+function answerText(raw) {
+  const text = raw.trim(); if (!text) return;
+  const cur = current(); if (!cur) return;
+  const pick = tk => { if (!tk.length || cur.f.id === 'group') return null; const h = cur.opts.filter(o => tk.every(x => has(norm(o.label + ' ' + (o.sub || '')), x))); return h.length === 1 ? h[0] : null; };
+  // а) увесь текст збігся з одним із варіантів на кнопках
+  let o = pick(tokens(text));
+  if (o) return apply(o.items, o.label, cur.f.id);
+  // б) виділяємо суму (бюджет), решту слів шукаємо серед варіантів і товарів
+  const b = parseBudget(text);
+  const words = (b ? b.rest : text).trim(), tk = tokens(words);
+  let c = S.c, labels = [], fid = null;
+  if (tk.length) {
+    if ((o = pick(tk))) { c = o.items; labels.push(o.label); fid = cur.f.id; }
+    else {
+      const found = search(tk, c);
+      if (!found.length) return say(S.c === ITEMS ? 'Такого зараз немає в наявності. Оберіть категорію нижче.' : 'Не зрозумів. Оберіть, будь ласка, варіант нижче.');
+      if (found.length < c.length) { c = found; labels.push('«' + words.replace(/\s+/g, ' ') + '»'); }
+    }
+  }
+  if (b) {
+    const inB = c.filter(i => i.price <= b.value);
+    if (!inB.length) return say('До ' + uah(b.value) + ' нічого немає. Найдешевший варіант — ' + uah(Math.min(...c.map(i => i.price))) + '.');
+    c = inB; labels.push('до ' + uah(b.value));
+  }
+  // в) «найдешевший» / «найкращий» словами — запам'ятовуємо як готову відповідь на питання про пріоритет
+  const want = /дешев|недорог|економ/i.test(text) ? 'min' : /найкращ|найпотужн|топов|лучш|преміум/i.test(text) ? 'max' : null;
+  if (c.length === S.c.length && !b && !want) return say('Це підходить до всіх варіантів. Оберіть кнопку нижче.');
+  history.push(snap());
+  S.c = c; S.trail.push(...labels); if (fid) S.asked.add(fid); if (b || want) S.asked.add('budget'); if (want) S.pref = want;
+  render();
+}
+
+/* =====================================================================
+   5. ВІДОБРАЖЕННЯ
+   ===================================================================== */
+function render() {
+  const cur = current();
+  $('#back').style.visibility = history.length ? 'visible' : 'hidden';
+  $('#trail').innerHTML = S.trail.map(t => `<span>${esc(t)}</span>`).join('');
+  $('#msg').textContent = '';
+  $('#a').value = '';
+  if (!cur) return renderResult();
+  $('#ask').hidden = false; $('#result').hidden = true;
+  const n = S.c.length;
+  $('#count').textContent = S.c === ITEMS ? `${n} товарів в наявності` : `Підходить: ${n}`;
+  $('#q').textContent = cur.f.q;
+  $('#hint').textContent = cur.f.hint || '';
+  $('#a').placeholder = cur.f.id === 'group' ? 'Наприклад: навушники до 1000 грн' : cur.f.id === 'budget' ? 'Ваша сума, грн' : 'Напишіть відповідь…';
+  $('#opts').innerHTML = cur.opts.map((o, k) => `<button class="opt" data-k="${k}">${o.icon ? `<span class="ico">${o.icon}</span>` : ''}<span class="tx"><b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span><span class="n" title="Товарів в наявності">${o.items.length}</span></button>`).join('');
+  $('#opts').querySelectorAll('.opt').forEach(b => b.onclick = () => apply(cur.opts[+b.dataset.k].items, cur.opts[+b.dataset.k].label, cur.f.id));
+  const sk = $('#skip'); sk.hidden = cur.f.skip === false; sk.textContent = cur.f.skipLabel || 'Не важливо';
+  sk.onclick = () => apply(S.c, null, cur.f.id);
+  window.scrollTo(0, 0);
+}
+
+function renderResult() {
+  const c = [...S.c].sort((a, b) => a.price - b.price);
+  const win = c[Math.floor((c.length - 1) / 2)];
+  // альтернативи: спершу ті, що пройшли всі фільтри, далі — найближчі за ціною того ж типу
+  const pool = ITEMS.filter(i => i !== win && i.g === win.g && i.type === win.type).sort((a, b) => Math.abs(a.price - win.price) - Math.abs(b.price - win.price));
+  const alts = [...new Set([...c.filter(i => i !== win), pool.find(i => i.price < win.price), pool.find(i => i.price > win.price), ...pool].filter(Boolean))].slice(0, 2);
+  const off = win.old ? Math.round((1 - win.price / win.old) * 100) : 0;
+  const d = win.desc.length > 260 ? win.desc.slice(0, 260).replace(/\s\S*$/, '') + '…' : win.desc;
+  const facts = [win.vendor, win.color, win.guarantee && 'Гарантія ' + win.guarantee, win.inst && 'Оплата частинами'].filter(Boolean);
+  const tag = a => a.price < win.price ? 'Дешевше' : a.price > win.price ? 'Клас вище' : a.color && a.color !== win.color ? 'Інший колір' : 'Схожий';
+  $('#ask').hidden = true;
+  const r = $('#result'); r.hidden = false;
+  $('#count').textContent = 'Готово';
+  r.innerHTML = `
+    <h1 id="q" tabindex="-1">Радимо саме цей товар</h1>
+    <article class="res clay">
+      <div class="ph"><img src="${esc(win.img)}" alt="${esc(win.name)}" onerror="this.style.visibility='hidden'"></div>
+      <div>
+        <span class="badge"><span class="dot"></span>В наявності</span>
+        <h2>${esc(win.name)}</h2>
+        <div class="price"><b>${uah(win.price)}</b>${win.old ? `<s>${uah(win.old)}</s><i>−${off}%</i>` : ''}</div>
+        <p class="d">${esc(d)}</p>
+        <div class="facts">${facts.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+        <div class="acts">
+          <a class="btn btn-red" href="${esc(win.url)}" target="_blank" rel="noopener">Перейти до товару →</a>
+          <button class="btn btn-white" id="again">Підібрати інше</button>
+        </div>
+      </div>
+    </article>
+    ${alts.length ? `<p class="label" style="margin-top:34px">Ще варіанти в наявності</p><div class="alts">${alts.map(a => `
+      <a class="alt" href="${esc(a.url)}" target="_blank" rel="noopener"><img src="${esc(a.img)}" alt="" loading="lazy"><span><em>${tag(a)}</em><b>${esc(a.name)}</b><span>${uah(a.price)}</span></span></a>`).join('')}</div>` : ''}`;
+  $('#again').onclick = () => { reset(); render(); };
+  window.scrollTo(0, 0);
+}
+
+/* =====================================================================
+   6. НАВІГАЦІЯ: головна ↔ підбір
+   ===================================================================== */
+function open(startText, groupTitle) {
+  reset();
+  $('#home').hidden = true; $('#pick').hidden = false;
+  if (location.hash !== '#pidbir') window.history.pushState(null, '', '#pidbir');
+  render();
+  if (groupTitle) { const o = F_GROUP.options(ITEMS).find(o => o.label === groupTitle); if (o) apply(o.items, o.label, 'group'); }
+  else if (startText) answerText(startText);
+  if (matchMedia('(pointer:fine)').matches) $('#a').focus();
+}
+function close() { $('#pick').hidden = true; $('#home').hidden = false; window.scrollTo(0, 0); }
+window.addEventListener('popstate', () => { if (location.hash !== '#pidbir') close(); });
+
+$('#pf').onsubmit = e => { e.preventDefault(); answerText($('#a').value); };
+$('#back').onclick = () => { const p = history.pop(); if (p) { S = p; render(); } };
+$('#close').onclick = () => window.history.back();
+$('#heroForm').onsubmit = e => { e.preventDefault(); open($('#heroInput').value); };
+$('#bandBtn').onclick = () => open();
+
+/* ---- наповнення головної з фіду ---- */
+const groupOpts = F_GROUP.options(ITEMS);
+$('#stockPill').textContent = `${ITEMS.length} товарів в наявності`;
+$('#feedDate').textContent = DATA.date ? `Оновлено: ${DATA.date.split(' ')[0].split('-').reverse().join('.')}.` : '';
+$('#heroQuick').innerHTML = groupOpts.slice(0, 5).map(o => `<button class="chip" data-g="${esc(o.label)}">${o.icon}${esc(o.label)}</button>`).join('');
+$('#homeCats').innerHTML = groupOpts.map(o => `<button class="cat" data-g="${esc(o.label)}"><span class="ico">${o.icon}</span><b>${esc(o.label)}</b><small>${o.items.length} в наявності</small></button>`).join('');
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => open(null, b.dataset.g));
+const show = ['lights', 'audio', 'proj'].map(id => ITEMS.filter(i => i.g.id === id).sort((a, b) => b.price - a.price)[0]).filter(Boolean);
+$('#floats').innerHTML = show.map((i, k) => `<div class="float f${k + 1}"><img src="${esc(i.img)}" alt=""><b>${esc(i.name.split(/ [–—/] /)[0])}</b><span>${uah(i.price)}</span></div>`).join('');
+if (location.hash === '#pidbir') open();
+})();
+</script>
+</body>
+</html>
